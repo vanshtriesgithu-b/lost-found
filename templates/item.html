@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  {% if item.has_photo %}<img src="{{ url_for('photo', item_id=item.id) }}" alt="{{ item.title }}">{% endif %}
+  <span class="tag {{ item.kind }}">{{ item.kind }}</span>
+  <h2>{{ item.title }}</h2>
+  <p class="muted">{{ item.category }} · {{ item.colour }} · {{ item.location }} · {{ item.happened_on }} · {{ item.status }}</p>
+  <p>{{ item.description }}</p>
+  {% if mine %}
+    <p><b>Your hidden detail:</b> {{ item.secret }}</p>
+    {% for action, label in [('resolve', 'Mark as returned'), ('delete', 'Delete')] %}
+      <form class="inline" method="post" action="{{ url_for('manage', item_id=item.id, action=action) }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button>{{ label }}</button></form>
+    {% endfor %}
+  {% endif %}
+</div>
+
+{% if mine %}
+  <h3>Possible matches</h3>
+  {% for points, m in matches %}
+    <a class="card" href="{{ url_for('view_item', item_id=m.id) }}"><b>{{ points }}%</b> {{ m.title }} <span class="muted">{{ m.location }} · {{ m.happened_on }}</span></a>
+  {% else %}<p>No matches yet.</p>{% endfor %}
+  <h3>Requests</h3>
+  {% for c in incoming %}
+    <div class="card">
+      <b>{{ c.name }}</b>: {{ c.message }} <span class="muted">({{ c.status }})</span>
+      {% if c.status == 'approved' %}<p>Contact: {{ c.email }}</p>{% endif %}
+      {% if c.status == 'pending' %}<p>
+        {% for action, label in [('approved', 'Approve'), ('rejected', 'Reject')] %}
+          <form class="inline" method="post" action="{{ url_for('decide', claim_id=c.id, action=action) }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button>{{ label }}</button></form>
+        {% endfor %}</p>{% endif %}
+    </div>
+  {% else %}<p>No requests yet.</p>{% endfor %}
+{% elif user %}
+  {% if contact %}
+    <p class="flash">Approved. Contact {{ contact.name }} at {{ contact.email }}</p>
+  {% elif my_claim %}
+    <p class="flash">Your request is {{ my_claim.status }}.</p>
+  {% elif item.status == 'open' %}
+    <div class="card">
+      <h3>{{ 'This is mine' if item.kind == 'found' else 'I found this' }}</h3>
+      <form method="post" action="{{ url_for('claim', item_id=item.id) }}">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <label>Describe a detail that isn't visible in the post<textarea name="message" maxlength="500" required></textarea></label>
+        <button>Send request</button>
+      </form>
+    </div>
+  {% endif %}
+  <form method="post" action="{{ url_for('manage', item_id=item.id, action='report') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button>Report post</button></form>
+{% else %}
+  <p><a href="{{ url_for('login') }}">Log in</a> to respond.</p>
+{% endif %}
+{% endblock %}

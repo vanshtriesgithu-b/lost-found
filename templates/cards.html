@@ -1,0 +1,12 @@
+<div class="grid">
+{% for item in items %}
+  <a class="card" href="{{ url_for('view_item', item_id=item.id) }}">
+    {% if item.has_photo %}<img src="{{ url_for('photo', item_id=item.id) }}" alt="{{ item.title }}">{% endif %}
+    <span class="tag {{ item.kind }}">{{ item.kind }}</span>
+    <h3>{{ item.title }}</h3>
+    <div class="muted">{{ item.location }} · {{ item.happened_on }}{% if item.status != 'open' %} · {{ item.status }}{% endif %}</div>
+  </a>
+{% else %}
+  <p>Nothing here yet.</p>
+{% endfor %}
+</div>

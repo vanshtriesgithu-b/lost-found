@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<form class="filters">
+  <input name="q" placeholder="Search" value="{{ request.args.get('q', '') }}">
+  <select name="kind"><option value="">Lost and found</option>
+    {% for k in ['lost', 'found'] %}<option value="{{ k }}" {% if request.args.get('kind') == k %}selected{% endif %}>{{ k|title }}</option>{% endfor %}</select>
+  <select name="category"><option value="">All categories</option>
+    {% for c in categories %}<option {% if request.args.get('category') == c %}selected{% endif %}>{{ c }}</option>{% endfor %}</select>
+  <div><button>Search</button></div>
+</form>
+{% include "cards.html" %}
+{% endblock %}

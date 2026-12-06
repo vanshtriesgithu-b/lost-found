@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>My posts</h2>
+{% include "cards.html" %}
+<h2>Requests I sent</h2>
+{% for s in sent %}
+  <a class="card" href="{{ url_for('view_item', item_id=s.id) }}">{{ s.title }} <span class="muted">({{ s.status }})</span></a>
+{% else %}<p>None yet.</p>{% endfor %}
+{% endblock %}
